@@ -42,5 +42,6 @@ example
 /ios
 /android
 
+# settings
 .claude/
 .vscode/
