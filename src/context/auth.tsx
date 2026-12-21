@@ -1,4 +1,11 @@
-import { AuthError } from "expo-auth-session";
+import { BASE_URL } from "@/utils/constants";
+import {
+    AuthError,
+    AuthRequestConfig,
+    DiscoveryDocument,
+    makeRedirectUri,
+    useAuthRequest,
+} from "expo-auth-session";
 import * as WebBrowser from "expo-web-browser";
 import * as React from "react";
 
@@ -26,12 +33,36 @@ const AuthContext = React.createContext({
     error: null as AuthError | null,
 });
 
+const config: AuthRequestConfig = {
+    clientId: "google",
+    scopes: ["openid", "profile", "email"],
+    redirectUri: makeRedirectUri(),
+};
+
+const discovery: DiscoveryDocument = {
+    authorizationEndpoint: `${BASE_URL}/api/auth/authorize`,
+
+    tokenEndpoint: `${BASE_URL}/api/auth/token`,
+};
+
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const [user, setUser] = React.useState<AuthUser | null>(null);
     const [isLoading, setIsLoading] = React.useState<boolean>(false);
     const [error, setError] = React.useState<AuthError | null>(null);
 
-    const signIn = async () => {};
+    const [request, response, promptAsync] = useAuthRequest(config, discovery);
+
+    const signIn = async () => {
+        try {
+            if (!request) {
+                console.log("no request");
+                return;
+            }
+            await promptAsync();
+        } catch (err) {
+            console.log(err);
+        }
+    };
     const signOut = async () => {};
     const fetchWihtAuth = async (url: string, options?: RequestInit) => {};
 
